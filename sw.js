@@ -1,8 +1,8 @@
 // TAKE 10: עבודה בלי אינטרנט. קודם הרשת, ואם אין, העותק השמור במכשיר.
 // כל האפליקציות של גל יושבות על אותה כתובת (gzfilm.github.io), ולכן מוחקים רק cache שמתחיל ב-PREFIX שלנו.
 const PREFIX = 'take10-';
-const CACHE = PREFIX + 'v1';   // בכל פרסום מעלים את המספר
-const FILES = ['./', 'index.html', 'style.css', 'questions.js', 'art.js', 'app.js', 'manifest.webmanifest',
+const CACHE = PREFIX + 'v2';   // בכל פרסום מעלים את המספר
+const FILES = ['./', 'index.html', 'style.css', 'questions.js', 'adult.js', 'art.js', 'app.js', 'manifest.webmanifest',
   'fonts/rubik-hebrew-4.woff2', 'fonts/rubik-latin-5.woff2',
   'icons/take10-icon-180.png', 'icons/take10-icon-192.png', 'icons/take10-icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
