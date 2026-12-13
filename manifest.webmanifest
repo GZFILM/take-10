@@ -1,0 +1,39 @@
+{
+  "id": "/take-10/",
+  "name": "טייק 10 · TAKE 10",
+  "short_name": "טייק 10",
+  "description": "מבחן קולנוע כיפי לכיתות ג׳ עד ו׳.",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#4A1230",
+  "theme_color": "#4A1230",
+  "icons": [
+    {
+      "src": "icons/take10-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/take10-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/take10-icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/take10-icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
