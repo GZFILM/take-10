@@ -270,3 +270,8 @@ svg{display:block}ul,ol{list-style:none;padding:0}
 .bump10{animation:bump10 .6s .6s}@keyframes bump10{40%{transform:scale(1.6)}}.sc{display:inline-block}
 @media (min-width:1100px) and (min-height:700px){.hit10 div{font-size:110px}}
 @media (prefers-reduced-motion:reduce){.hit10 div,.hit10.n div,.bump10{animation:none}}
+/* 0.7: חובבי סרטים */
+.l9{--c:#E8574A;--d:#8E2A22;color:#fff}.cats .l9{color:#fff;--c:#B93429;--d:#751C14}
+/* תחרות בין שניים */
+.mode{grid-template-columns:repeat(4,1fr)}.dnote{text-align:center;font-size:17px;margin:14px 0 0;color:var(--soft)}
+@media (max-width:479px){.mode{gap:3px;padding:5px}.mode button{padding:5px 2px}}
