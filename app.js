@@ -1,9 +1,9 @@
 /* ============ TAKE 10: המשחק ============ */
 (function(){
 'use strict';
-var APP_VERSION='0.5',APP_DATE='14/12/2026';
+var APP_VERSION='0.6',APP_DATE='14/12/2026';
 var AD=7,CI=8; /* מבוגרים, וסיניפייל. כל דרגה מ־AD ומעלה מתנהגת כמו מבוגרים */
-var LV=[3,4,5,6,AD,CI],LN={8:'סיניפייל',7:'מבוגרים',3:'כיתה ג׳',4:'כיתה ד׳',5:'כיתה ה׳',6:'כיתה ו׳'},LT={8:'הכי קשה. שאלות שרק טרנטינו יודע',7:'מקצוע וסרטים. 5 שניות לתשובה',3:'הצעד הראשון לסט',4:'מכירים את הצוות',5:'זוויות ותנועה',6:'ברמה של מקצוענים'};
+var LV=[3,4,5,6,AD,CI],LN={8:'סיניפייל',7:'מבוגרים',3:'כיתה ג׳',4:'כיתה ד׳',5:'כיתה ה׳',6:'כיתה ו׳'},LT={8:'הכי קשה. שאלות שרק טרנטינו יודע',7:'נשים, גברים, סטודנטיות וסטודנטים לקולנוע',3:'הצעד הראשון לסט',4:'מכירים את הצוות',5:'זוויות ותנועה',6:'ברמה של מקצוענים'};
 var POINTS=10,NQ=10;
 var app=document.getElementById('app'),live=document.getElementById('live');
 /* שמירה במכשיר בלבד, עם קידומת משלנו, כי כל האפליקציות יושבות על אותה כתובת */
@@ -65,19 +65,22 @@ function stars(){return game.bon?game.bon.pts/POINTS:0}
 function joined(){return team().filter(function(_,i){return game.items[i].done})}
 function missing(){var m=[];game.items.forEach(function(it,i){if(!it.done)m.push(i)});return m}
 
+/* מיד אחרי הלחיצה: סימן גדול באמצע המסך, והניקוד למעלה קופץ */
+function mark10(ok,txt,total){var o=document.querySelector('.hit10');if(o)o.remove();var d=document.createElement('div');d.className='hit10 '+(ok?'y':'n');d.setAttribute('aria-hidden','true');d.innerHTML='<div><i>'+(ok?'✓':'✕')+'</i>'+(txt?'<b dir="ltr">'+txt+'</b>':'')+'</div>';document.body.appendChild(d);setTimeout(function(){d.remove()},1250);
+  var s=document.querySelector('.sc b');if(ok&&s&&total!=null){s.textContent=total;s.parentNode.classList.add('bump10')}}
 function answer(i){if(busy||!game||game.phase!=='q'||i>=0&&document.querySelector('.hold'))return;clearInterval(at.iv);var it=cur(),ok=i===0;busy=true;it.sel=i;if(it.first===null)it.first=ok;
   if(ok){it.done=true;var was=game.score;game.score=game.grp?gscore():was+POINTS;game.gain=game.score-was}
   game.phase='fb';game.ans=i;save();
   [].forEach.call(document.querySelectorAll('[data-o]'),function(b){var k=+b.dataset.o;b.disabled=true;b.classList.add(k===0?'right':k===i?'picked':'off')});
-  SFX[ok?'ok':'no']();
-  timer=setTimeout(function(){busy=false;if(screen==='play')render(1)},900)}
+  SFX[ok?'ok':'no']();mark10(ok,ok?'+'+game.gain:'',game.score);
+  timer=setTimeout(function(){busy=false;if(screen==='play')render(1)},1200)}
 /* שאלת בונוס, אחרי שהצוות שלם: חלק 1 השם באנגלית, חלק 2 מה עושים. אין בה טייק נוסף */
 function bonus(){var b=DB.get('bseen.'+game.lv,{}),k=mix(BLV[game.lv]).sort(function(x,y){return (b[x]||0)-(b[y]||0)})[0];b[k]=(b[k]||0)+1;DB.set('bseen.'+game.lv,b);
   game.bon={k:k,step:1,pts:0};bopts();game.phase='b'}
 function bopts(){var k=game.bon.k;game.bon.o=mix([k].concat(mix(BLV[game.lv].filter(function(x){return x!==k})).slice(0,game.lv===3?2:3)));game.bon.ans=null}
 function bAnswer(k){if(busy||game.phase!=='b')return;var b=game.bon,ok=k===b.k;busy=true;b.ans=k;if(ok){if(!game.grp)game.score+=POINTS;b.pts+=POINTS}game.phase='bf';save();
-  [].forEach.call(document.querySelectorAll('[data-b]'),function(e){var x=e.dataset.b;e.disabled=true;e.classList.add(x===b.k?'right':x===k?'picked':'off')});SFX[ok?'ok':'no']();
-  timer=setTimeout(function(){busy=false;if(screen==='play')render(1)},900)}
+  [].forEach.call(document.querySelectorAll('[data-b]'),function(e){var x=e.dataset.b;e.disabled=true;e.classList.add(x===b.k?'right':x===k?'picked':'off')});SFX[ok?'ok':'no']();mark10(ok,ok?(game.grp?'★':'+'+POINTS):'',game.score);
+  timer=setTimeout(function(){busy=false;if(screen==='play')render(1)},1200)}
 function bNext(){if(busy)return;if(game.bon.step===1){game.bon.step=2;bopts();game.phase='b';SFX.tap()}else{game.phase='end';record();SFX.fin()}save();render(1)}
 function next(){if(busy)return;SFX.tap();game.ans=null;
   if(game.pos+1<game.queue.length){game.pos++;game.phase='q';splash=!!game.grp}
@@ -116,6 +119,8 @@ function strip0(fresh){var T=team();return '<ol class="strip" style="--n:'+N()+'
   return '<li class="'+(it.done?'in':it.first===false?'wait':'')+(now?' now':'')+(fresh===i?' fresh':'')+'">'+(it.done?Art.crewBadge(k):Art.ghostBadge())+'</li>'}).join('')+'</ol>'}
 
 /* ---------- מסכים ---------- */
+/* דף הבית: קטגוריות. הכיתות מוסתרות מאחורי "ילדים וילדות" (גל, 14/12/2026) */
+var kids=false;
 function vHome(){var best=DB.get('best',{});function lvB(l){return '<button class="lv l'+l+'" data-a="start" data-v="'+l+'"><b>'+LN[l]+'</b><small>'+(mode==='s'&&best[l]!=null?'השיא: '+best[l]+' מתוך 10 בטייק הראשון':LT[l])+'</small></button>'}
   var con=mode==='c'&&cg&&cg.phase!=='end',on=mode!=='c'&&game&&game.phase!=='end';
   return bar()+'<main class="home"><section class="marq" aria-label="טייק 10"><div class="lights" aria-hidden="true"></div><div class="board"><p class="kick" lang="en" dir="ltr">LIGHTS. CAMERA. QUIZ!</p><h1 tabindex="-1"><span lang="en" dir="ltr" aria-label="Take 10">TAKE<em>10</em></span></h1><p class="sub">מבחן הקולנוע הגדול</p></div></section>'
@@ -123,7 +128,8 @@ function vHome(){var best=DB.get('best',{});function lvB(l){return '<button clas
   +'<section class="pick"><div class="mode" role="group" aria-label="איך משחקים"><button data-a="mode" data-v="g" aria-pressed="'+(mode==='g')+'"><b>קבוצה</b><small>'+GMIN+' עד '+GMAX+' ביחד</small></button><button data-a="mode" data-v="c" aria-pressed="'+(mode==='c')+'"><b>כיתה</b><small>עם המורה</small></button><button data-a="mode" data-v="s" aria-pressed="'+(mode==='s')+'"><b>לבד</b><small>10 שאלות</small></button></div>'
   +(on?'<button class="btn gold wide" data-a="resume"><b>ממשיכים את המבחן</b><small>'+LN[game.lv]+(game.grp?' · קבוצה של '+game.grp.length:'')+' · '+joined().length+' מתוך '+N()+' כבר בצוות</small></button>':'')
   +(con?'<button class="btn gold wide" data-a="cresume"><b>ממשיכים את המשחק</b><small>'+LN[cg.lv]+' · '+cg.n+' קבוצות · שאלה '+(cg.pos+1)+' מתוך '+cg.n*cg.per+'</small></button>':'')
-  +(con||on?'<h2>או מתחילים משחק חדש</h2>':'')+'<h3>ילדים וילדות</h3><div class="lvs">'+LV.slice(0,4).map(lvB).join('')+'</div><h3>נשים, גברים, סטודנטיות וסטודנטים לקולנוע</h3><div class="lvs grown">'+LV.slice(4).map(lvB).join('')+'</div></section>'
+  +(kids?'<h2>באיזו כיתה אתם?</h2><div class="lvs">'+LV.slice(0,4).map(lvB).join('')+'</div><button class="btn wide catb" data-a="cat" data-v=""><b>חזרה לקטגוריות</b></button>'
+   :(con||on?'<h2>או מתחילים משחק חדש</h2>':'')+'<div class="cats"><button class="cat" data-a="cat" data-v="1"><b>ילדים וילדות</b><small>בוחרים כיתה, ג׳ עד ו׳</small></button>'+LV.slice(4).map(lvB).join('')+'</div>')+'</section>'
   +'<footer class="foot"><b lang="en" dir="ltr">G.Z <i>a</i>LAB</b><small>גרסת ניסיון '+APP_VERSION+'</small></footer></main>'}
 
 var WHO={'who:director':'director','who:camera':'dp','who:actor':'actor','who:light':'gaffer','who:sound':'boomop','who:set':'setd','who:makeup':'makeup','who:costume':'costume','who:clapper':'ac','who:producer':'producer','who:stunt':'stunt','who:ad':'ad','who:scriptsup':'scriptsup','who:focus':'focus','who:grip':'grip'};
@@ -239,8 +245,8 @@ function cAnswer(k){if(busy||!cg||cg.phase!=='q')return;var it=cit(),g=cWho(),ok
   if(ok){it.by=g;it.pts=it.tb?0:CP[it.out.length];if(it.tb)cg.win=g;cg.phase='fb'}
   else{it.out.push(k);(it.gs=it.gs||[]).push(g);if(it.tb){it.buzz=null;if(it.gs.length===it.tb.length||it.out.filter(function(x){return x>=0}).length>=it.o.length-1)cg.phase='fb'}else cg.phase=it.out.length>1?'fb':'pass'}
   csave();var rev=cg.phase==='fb';
-  [].forEach.call(document.querySelectorAll('[data-c]'),function(b){var x=+b.dataset.c;b.disabled=true;b.classList.remove('pend');b.classList.add(rev&&x===0?'right':x===k?'picked':'off')});SFX[ok?'ok':'no']();
-  timer=setTimeout(function(){busy=false;if(screen==='cplay')render(1)},900)}
+  [].forEach.call(document.querySelectorAll('[data-c]'),function(b){var x=+b.dataset.c;b.disabled=true;b.classList.remove('pend');b.classList.add(rev&&x===0?'right':x===k?'picked':'off')});SFX[ok?'ok':'no']();mark10(ok,ok&&it.pts?'+'+it.pts:'');
+  timer=setTimeout(function(){busy=false;if(screen==='cplay')render(1)},1200)}
 function cNext(){if(busy)return;var tb=cit().tb;if(!tb&&cg.pos+1<cg.items.length){cg.pos++;cg.phase='q';SFX.tap()}
   else if(cTop().length>1){cg.phase='tie';SFX.tap()}else{cg.phase='end';SFX.fin()}csave();render(1)}
 function cTie(){var us={};cg.items.forEach(function(i){us[i.id]=1});var left=Q[cg.lv].filter(function(q){return !us[q.id]}),q=mix(left.length?left:Q[cg.lv])[0],it=cItem(q);it.tb=cTop();it.buzz=null;cg.items.push(it);cg.pos=cg.items.length-1;cg.phase='q'}
@@ -343,7 +349,7 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 function say(s){live.textContent='';setTimeout(function(){live.textContent=s},30);var t=document.getElementById('toast');t.textContent=s;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(function(){t.hidden=true},2600)}
 var ACT={menu:function(){menuOpen=!menuOpen;render();var e=document.querySelector(menuOpen?'.mi':'#btnMenu');if(e)e.focus()},closeMenu:function(){menuOpen=false;render();document.getElementById('btnMenu').focus()},
  sound:function(){snd=!snd;DB.set('sound',snd);render();SFX.tap()},
- home:function(){go('home')},resume:function(){SFX.tap();go('play')},start:function(v){if(mode==='c'){glevel=+v;SFX.tap();go('cset')}else if(mode==='g'){glevel=+v;gsel=[];SFX.tap();go('grp')}else{SFX.clap();start(+v)}},
+ home:function(){kids=false;go('home')},cat:function(v){kids=!!v;SFX.tap();render();var e=document.querySelector(kids?'.lvs .lv':'.cat');if(e)e.focus()},resume:function(){SFX.tap();go('play')},start:function(v){if(mode==='c'){glevel=+v;SFX.tap();go('cset')}else if(mode==='g'){glevel=+v;gsel=[];SFX.tap();go('grp')}else{SFX.clap();start(+v)}},
  prize:openPrize,cresume:function(){SFX.tap();go('cplay')},cn:function(v){cset.n=+v;if(cset.n*cset.per>CMAX)cset.per=5;SFX.tap();render()},ct:function(v){cset[glevel>=AD?'ta':'t']=+v;SFX.tap();render()},ctime:function(){ctGo();cSync()},clate:function(){cAnswer(-1)},cper:function(v){cset.per=+v;SFX.tap();render()},cstart:function(){SFX.clap();cStart(glevel)},cnext:cNext,cpass:function(){cg.phase='q';SFX.clap();csave();render(1)},ctie:function(){cTie();SFX.clap();csave();render(1)},cend:function(){cg.phase='end';SFX.fin();csave();render(1)},cbuzz:function(v){cit().buzz=+v;SFX.tap();csave();render()},cagain:function(){SFX.clap();cStart(cg.lv)},
  mode:function(v){mode=v;DB.set('mode',v);SFX.tap();render()},unsplash:unsplash,again:function(){SFX.clap();start(game.lv,game.grp)},
  gpick:function(k){var i=gsel.indexOf(k),y=window.scrollY;if(i>=0)gsel.splice(i,1);else gsel.push(k);SFX.tap();render();window.scrollTo(0,y)},gstart:function(){if(gsel.length>=GMIN){SFX.clap();start(glevel,gsel)}},next:next,bnext:bNext,retake:retake,
