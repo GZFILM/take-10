@@ -200,3 +200,41 @@ svg{display:block}ul,ol{list-style:none;padding:0}
 @media (prefers-reduced-motion:reduce){.prz.on{animation:none}}
 @media (prefers-reduced-motion:reduce){.splash,.splash svg{animation:none}}
 @media (prefers-reduced-motion:reduce){.lights,.curt,.mem,.join>svg,.plus,.strip .fresh{animation:none}}
+
+/* ---------- פרס חלומי: חלון על כל המסך ---------- */
+.prz.on .btn{display:inline-flex;min-height:44px;padding:4px 20px;margin:8px 0 4px;font-size:17px;font-weight:800;background:var(--gold);box-shadow:0 4px 0 var(--gold2)}
+.pd10{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:10px;background:radial-gradient(circle at 50% 35%,#7A2148,#210C1E 75%);color:var(--cream);display:flex;overflow:auto;z-index:50;animation:pzin .3s}
+.pd10::backdrop{background:#210C1E}@keyframes pzin{from{opacity:0}}
+.pzw{margin:auto;width:100%;max-width:min(640px,92vh);display:flex;flex-direction:column;gap:10px;text-align:center}
+.pzh{font-size:29px;font-weight:900;color:var(--gold);line-height:1.15;margin:0}
+.pzs{position:relative;display:block;width:100%;padding:0;border:5px solid var(--gold);border-radius:22px;overflow:hidden;background:#210C1E;cursor:pointer;animation:pop .5s;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.pzs svg{display:block;width:100%;height:auto}.pzs:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
+.tip{pointer-events:none;position:absolute;inset-inline:0;bottom:6px;width:max-content;max-width:94%;margin:auto;background:#170D16E6;color:var(--cream);font-size:16px;font-weight:700;border-radius:99px;padding:5px 16px}.used .tip{opacity:0;transition:opacity .2s}
+.pzt h2{font-size:25px;font-weight:900;line-height:1.2;margin:0}.pzt p{font-size:18px;margin:4px 0}.pzt small{display:block;font-size:15px;color:var(--soft)}.pzt .btn{margin-top:10px}
+@media (min-width:700px) and (min-height:700px){.pzh{font-size:44px}.pzt h2{font-size:36px}.pzt p{font-size:24px}.pzt small,.tip{font-size:19px}}
+@media (min-width:1600px) and (min-height:900px){.pzw{max-width:900px}.pzh{font-size:56px}.pzt h2{font-size:46px}.pzt p{font-size:30px}.pzt small,.tip{font-size:24px}}
+@media (orientation:landscape) and (max-height:560px){.pzw{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);max-width:min(920px,190vh);gap:8px 18px;align-items:center}.pzs{grid-row:1/3}.pzh{grid-column:2;align-self:end;font-size:25px}.pzt{grid-column:2;align-self:start}}
+/* התנועות. כל אחת רצה פעם אחת בלחיצה */
+.pzs g[class]{transform-box:fill-box;transform-origin:center}
+.halo,.note,.spark,.flash,.sir,.light,.bolt,.zzz,.ghost,.pop1,.bl{opacity:0}
+.pzs:not(.used) .hit{animation:nudge 1.6s .7s infinite}@keyframes nudge{0%,60%,100%{transform:none}75%{transform:scale(1.06) rotate(-2deg)}88%{transform:rotate(2deg)}}
+.go-plane .fly{animation:fly 2.6s ease-in}@keyframes fly{0%{transform:none}12%{transform:translate(-14px,10px)}55%{transform:translate(420px,-130px) scale(.8);opacity:1}56%{transform:translate(420px,-130px);opacity:0}57%{transform:translate(-200px,60px);opacity:0}58%{opacity:1}100%{transform:none}}
+.go-tear .tk1{animation:tk1 .7s ease-out forwards}.go-tear .tk2{animation:tk2 .7s ease-out forwards}@keyframes tk1{to{transform:translate(-34px,4px) rotate(-13deg)}}@keyframes tk2{to{transform:translate(34px,2px) rotate(12deg)}}
+.go-plane .sign{animation:glow .5s 3}@keyframes glow{50%{filter:brightness(1.25) drop-shadow(0 0 6px #FFE3A0)}}
+.go-rain .note{animation:rain 1.7s linear}@keyframes rain{0%{opacity:1;transform:none}90%{opacity:1}100%{opacity:0;transform:translateY(330px) rotate(200deg)}}
+.go-rain .bump,.go-build .bump,.go-flash .bump{animation:bump .5s}@keyframes bump{40%{transform:scale(1.18) rotate(-4deg)}}
+.go-flip .flip{animation:flip 1.2s cubic-bezier(.3,.6,.5,1)}@keyframes flip{45%{transform:translateY(-70px) rotate(190deg)}85%{transform:translateY(4px) rotate(360deg)}100%{transform:rotate(360deg)}}
+.go-flip .pop1,.go-glow .pop1{animation:pop1 2.4s .5s}@keyframes pop1{0%{opacity:0;transform:scale(.3)}12%,85%{opacity:1;transform:none}100%{opacity:0}}
+.go-flip .weed{animation:weed 2.4s linear}@keyframes weed{to{transform:translateX(450px) rotate(900deg)}}
+.go-glow .halo{animation:halo 2.4s}@keyframes halo{20%,75%{opacity:1;transform:scale(1.25)}50%{opacity:.8;transform:scale(.95)}}.go-glow .sway{animation:sway 1.2s 2}@keyframes sway{30%{transform:rotate(-3deg)}70%{transform:rotate(3deg)}}
+.go-soar .soar{animation:soar 2.6s ease-in-out}@keyframes soar{15%{transform:translateY(16px)}50%{transform:translateY(-250px);opacity:1}51%{transform:translateY(-250px);opacity:0}52%{transform:translateY(240px);opacity:0}53%{opacity:1}100%{transform:none}}.pzs .wave{transform-origin:50% 0;animation:wave 1.1s ease-in-out infinite}.go-soar .wave{animation-duration:.3s}@keyframes wave{0%,100%{transform:skewX(-4deg)}50%{transform:skewX(5deg) scaleY(1.03)}}
+.go-soar .cloud{animation:cloud 2.4s}.go-soar .near{animation-duration:1.7s}@keyframes cloud{50%{transform:translateY(130px)}}
+.go-magic .swish{animation:swish .7s}@keyframes swish{35%{transform:rotate(-26deg)}65%{transform:rotate(16deg)}}.go-magic .spark{animation:spark 1.5s .25s ease-out}@keyframes spark{0%{opacity:1;transform:scale(.4)}70%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(2) rotate(160deg)}}
+.go-crack .shellt{animation:shellt 1.2s forwards}@keyframes shellt{20%{transform:rotate(-5deg)}40%{transform:rotate(5deg)}100%{transform:translate(98px,26px) rotate(78deg)}}.go-crack .baby{animation:baby 1.2s .45s cubic-bezier(.3,1.5,.5,1) both}@keyframes baby{from{transform:translateY(34px)}to{transform:translateY(-30px)}}
+.go-build .bl{animation:bl .4s both}@keyframes bl{from{opacity:0;transform:translateY(-70px)}to{opacity:1;transform:none}}
+.go-flash .flash{animation:flash .5s}@keyframes flash{30%{opacity:1;transform:scale(1.4)}}
+.go-ghost .ghost{animation:ghost 2.6s}@keyframes ghost{15%,85%{opacity:.9}30%{transform:translateX(5px);opacity:.5}50%{transform:translateX(-5px);opacity:1}70%{transform:translateX(3px);opacity:.6}}.go-ghost .corn{animation:corn 2.6s}@keyframes corn{25%,75%{transform:translate(0,-56px) rotate(-14deg)}50%{transform:translate(4px,-60px) rotate(10deg)}}
+.go-spin .spin{animation:spin 1.5s ease-out}@keyframes spin{25%{transform:scaleX(-1)}50%{transform:scaleX(1)}75%{transform:scaleX(-1)}}.go-spin .sir{animation:sir 1.1s 2}.go-spin .sir.b{animation-delay:.55s}@keyframes sir{25%{opacity:.95}50%{opacity:0}}
+.go-train .train{animation:train 2.6s linear}@keyframes train{to{transform:translateX(900px)}}.go-train .jolt{animation:jolt .25s .7s 6}@keyframes jolt{30%{transform:translateY(-4px) rotate(1.5deg)}}.go-train .zzz{animation:zzz 1.8s 2.3s}@keyframes zzz{0%{opacity:0;transform:translateY(14px)}30%,75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}.fire{animation:fire .5s infinite alternate}@keyframes fire{to{transform:scale(1.1,.9)}}
+.go-raise .raise{animation:raise 2s}@keyframes raise{30%,75%{transform:translateY(-46px) scale(1.08)}}.go-raise .bolt{animation:bolt .9s .45s}.go-raise .light{animation:light .9s .45s}@keyframes bolt{0%,60%{opacity:1}}@keyframes light{0%{opacity:.75}}
+@media (prefers-reduced-motion:reduce){.pd10,.pzs,.pzs:not(.used) .hit,.wave,.fire,.light,.sir{animation:none!important}}
