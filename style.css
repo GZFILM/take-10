@@ -240,7 +240,7 @@ svg{display:block}ul,ol{list-style:none;padding:0}
 @media (prefers-reduced-motion:reduce){.pd10,.pzs,.pzs:not(.used) .hit,.wave,.fire,.light,.sir{animation:none!important}}
 .pzy{text-decoration:none;min-height:54px;padding:6px 12px}.pzy b{font-size:18px}.pzt .btn.pzc{min-height:52px}
 @media (orientation:landscape) and (max-height:560px){.pzt .btn{margin-top:8px}.pzt .btn.pzc{min-height:46px;padding:6px}.pzt h2{font-size:21px}.pzy b{font-size:16px}.pzt p{font-size:16px}}
-.pzy small{color:#6A4A50!important}
+.pzy small{color:#0B2422!important}
 /* דף הבית: שתי קבוצות גיל */
 .pick h3{margin:4px 0 0;line-height:1.3;font-size:18px;font-weight:800;text-align:center;color:var(--gold)}
 .l7{grid-column:auto}.l8{--c:#2B1A4A;--d:#12081F;color:var(--cream);border:3px solid var(--gold)}.lvs.grown .lv small{display:block;font-size:14px;line-height:1.2}
@@ -275,3 +275,16 @@ svg{display:block}ul,ol{list-style:none;padding:0}
 /* תחרות בין שניים */
 .mode{grid-template-columns:repeat(4,1fr)}.dnote{text-align:center;font-size:17px;margin:14px 0 0;color:var(--soft)}
 @media (max-width:479px){.mode{gap:3px;padding:5px}.mode button{padding:5px 2px}}
+/* 0.7.1: כפתור הפרס וכפתור הסצנה בולטים ושונים מכל שאר הכפתורים */
+.btn.pzo{background:#D6187F;color:#fff;box-shadow:0 5px 0 #86094C,0 0 0 4px rgba(255,255,255,.9);min-height:72px;animation:pzo 2.4s ease-in-out infinite}.btn.pzo:active{transform:translateY(4px);animation:none}.pzo b{font-size:22px}.pzo small{color:#fff}
+.btn.pzy{background:#17C3B2;color:#0B2422;box-shadow:0 5px 0 #0B7F74}.btn.pzy:active{transform:translateY(4px);box-shadow:none}.btn.pzy small{display:block;color:#0B2422;font-size:14.5px;line-height:1.2}
+@keyframes pzo{0%,70%,100%{transform:none}76%{transform:rotate(-1.5deg) scale(1.02)}82%{transform:rotate(1.5deg) scale(1.02)}88%{transform:rotate(-1deg) scale(1.02)}}
+@media (prefers-reduced-motion:reduce){.btn.pzo{animation:none}}
+@media (min-width:700px) and (min-height:700px){.pzo b{font-size:28px}.btn.pzy small{font-size:17px}}
+@media (orientation:landscape) and (max-height:560px){.btn.pzo{min-height:52px}}
+.pzo i{font-style:normal;display:inline-grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:#fff;vertical-align:middle;font-size:.85em}.pd10 .pzt .btn.pzy small{color:#0B2422;font-weight:600}
+/* 0.8: סמלים ושמות למבוגרים */
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;width:100%;margin:14px 0 4px}.names label{display:flex;align-items:center;gap:10px;background:var(--ink);border:3px solid var(--pc);border-radius:16px;padding:6px 10px}
+.names .av{flex:0 0 48px;width:48px;height:48px;border-radius:12px;background:var(--pc);display:grid;place-items:center;padding:4px}.names .av svg{width:100%;height:100%}
+.names input{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:800;padding:10px 12px;border-radius:10px;border:0;background:var(--cream);color:var(--ink)}.names input::placeholder{color:#8A6F75;font-weight:600;font-size:16px}
+.cs .ic svg{aspect-ratio:1;height:auto}
