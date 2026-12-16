@@ -1,7 +1,7 @@
 /* ============ TAKE 10: המשחק ============ */
 (function(){
 'use strict';
-var APP_VERSION='0.8',APP_DATE='14/12/2026';
+var APP_VERSION='0.9',APP_DATE='14/12/2026';
 var AD=7,CI=8,FM=9; /* אנשי מקצוע, סיניפייל וחובבי סרטים. כל דרגה מ־AD ומעלה מתנהגת כמו מבוגרים */
 var LV=[3,4,5,6,FM,AD,CI],LN={9:'חובבי סרטים',8:'סיניפייל',7:'אנשי מקצוע',3:'כיתה ג׳',4:'כיתה ד׳',5:'כיתה ה׳',6:'כיתה ו׳'},LT={8:'הכי קשה. שאלות שרק טרנטינו יודע',9:'מי ביים, מי שיחק, ומה קרה שם. לכולן ולכולם',7:'וגם סטודנטיות וסטודנטים לקולנוע',3:'הצעד הראשון לסט',4:'מכירים את הצוות',5:'זוויות ותנועה',6:'ברמה של מקצוענים'};
 var POINTS=10,NQ=10;
@@ -76,11 +76,17 @@ function missing(){var m=[];game.items.forEach(function(it,i){if(!it.done)m.push
 /* מיד אחרי הלחיצה: סימן גדול באמצע המסך, והניקוד למעלה קופץ */
 function mark10(ok,txt,total){var o=document.querySelector('.hit10');if(o)o.remove();var d=document.createElement('div');d.className='hit10 '+(ok?'y':'n');d.setAttribute('aria-hidden','true');d.innerHTML='<div><i>'+(ok?'✓':'✕')+'</i>'+(txt?'<b dir="ltr">'+txt+'</b>':'')+'</div>';document.body.appendChild(d);setTimeout(function(){d.remove()},1250);
   var s=document.querySelector('.sc b');if(ok&&s&&total!=null){s.textContent=total;s.parentNode.classList.add('bump10')}}
+/* פרגון (בקשה של גל): רק על רצף של טייק ראשון, ולכל היותר פעמיים במשחק. בלי מין, כי השם יכול להיות כל שם */
+var KUD=['{n}טייק ראשון שוב. הבמאי הולך הביתה מוקדם.','{n}וואן־טייק. אין מה לתקן.','{n}ככה נראה טייק של פסטיבל.','{n}הצוות כבר מוחא כפיים.','קאט! מושלם. {n}ממשיכים ככה.','{n}אפשר להדפיס. בלי טייק שני.'];
+function kudos(g,key,nm,need){g.run=g.run||{};g.kud=g.kud||0;var r=g.run[key]=(g.run[key]||0)+1;if(g.kud>=2||need.indexOf(r)<0)return;g.kud++;var t=KUD[(DB.get('kudn',0))%KUD.length];DB.set('kudn',DB.get('kudn',0)+1);t=t.replace('{n}',nm?nm+', ':'');
+  setTimeout(function(){var o=document.querySelector('.kud10');if(o)o.remove();var d=document.createElement('div');d.className='kud10';d.setAttribute('role','status');d.innerHTML='<div><i>👏</i><b>'+t+'</b></div>';document.body.appendChild(d);[659,880,1175].forEach(function(f,i){note(f,i*.09,.35,'sine',.08)});setTimeout(function(){d.remove()},3200)},1300)}
+function noKud(g,key){g.run=g.run||{};g.run[key]=0}
 function answer(i){if(busy||!game||game.phase!=='q'||i>=0&&document.querySelector('.hold'))return;clearInterval(at.iv);var it=cur(),ok=i===0;busy=true;it.sel=i;if(it.first===null)it.first=ok;
   if(ok){it.done=true;var was=game.score;game.score=game.grp?gscore():was+POINTS;game.gain=game.score-was}
   game.phase='fb';game.ans=i;save();
   [].forEach.call(document.querySelectorAll('[data-o]'),function(b){var k=+b.dataset.o;b.disabled=true;b.classList.add(k===0?'right':k===i?'picked':'off')});
-  SFX[ok?'ok':'no']();mark10(ok,ok?'+'+game.gain:'',game.score);
+  if(game.take===1){var kk=game.grp?who():'me';if(ok)kudos(game,kk,game.grp?GP(kk).he:'',game.grp?[2,4]:[4,7]);else noKud(game,kk)}
+   SFX[ok?'ok':'no']();mark10(ok,ok?'+'+game.gain:'',game.score);
   timer=setTimeout(function(){busy=false;if(screen==='play')render(1)},1200)}
 /* שאלת בונוס, אחרי שהצוות שלם: חלק 1 השם באנגלית, חלק 2 מה עושים. אין בה טייק נוסף */
 function bonus(){var b=DB.get('bseen.'+game.lv,{}),k=mix(BLV[game.lv]).sort(function(x,y){return (b[x]||0)-(b[y]||0)})[0];b[k]=(b[k]||0)+1;DB.set('bseen.'+game.lv,b);
@@ -117,10 +123,12 @@ function menu(){function it(a,i,t,s){return '<button class="mi" role="menuitem" 
    +it('how','how','איך משחקים','')
    +it('about','info','על המשחק','')+'</nav>'}
 function finder(inner,tag,cls){return '<div class="finder '+(cls||'')+'">'+inner+'<i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="c4"></i>'+(tag?'<span class="tag">'+tag+'</span>':'')+'</div>'}
+/* השם של מי שבתור, גדול ובולט (בקשה של גל) */
+function nmE(s){return '<em class="nm">'+s+'</em>'}
 /* מי בתור. כולם רואים, ורק מי שבתור לוחץ */
 function turn(){if(!game.grp)return '';var b=/^b/.test(game.phase),k=b?'':who(),p=GP(k);
   return '<div class="turn" style="--pc:'+(b?'#F6B545':p.c)+'">'+(b?'<p><b>בונוס לכל הקבוצה</b><small>מחליטים יחד על תשובה אחת</small></p>'
-   :'<span class="av">'+pBadge(k)+'</span><p><b>'+(game.phase==='fb'?(p.ic?'התשובה של '+p.he:p.he+(p.f?' ענתה':' ענה')):'התור של '+p.he)+'</b><small>'+(game.phase==='fb'?(game.take>1?'תיקון בטייק '+game.take:'עכשיו קוראים יחד את ההסבר'):(p.ic?'מתייעצים יחד. הלחיצה של '+p.he:'מתייעצים יחד, ו'+p.he+(p.f?' לוחצת':' לוחץ')))+'</small></p>')+'</div>'}
+   :'<span class="av">'+pBadge(k)+'</span><p><b>'+(game.phase==='fb'?(p.ic?'התשובה של '+nmE(p.he):nmE(p.he)+(p.f?' ענתה':' ענה')):'התור של '+nmE(p.he))+'</b><small>'+(game.phase==='fb'?(game.take>1?'תיקון בטייק '+game.take:'עכשיו קוראים יחד את ההסבר'):(p.ic?'מתייעצים יחד. הלחיצה של '+p.he:'מתייעצים יחד, ו'+p.he+(p.f?' לוחצת':' לוחץ')))+'</small></p>')+'</div>'}
 function splashHTML(){if(!splash||!game.grp||game.phase!=='q')return '';var k=who(),p=GP(k);return '<div class="splash" data-a="unsplash" style="--pc:'+p.c+'" aria-hidden="true"><div>'+pFull(k)+'<p>'+(game.take>1?'טייק '+game.take:'התור של')+'</p><b>'+p.he+'</b></div></div>'}
 function strip(fresh){var s=strip0(fresh);return game.grp?'<div class="gtop">'+turn()+s+'</div>':s}
 function strip0(fresh){var T=team();return '<ol class="strip" style="--n:'+N()+'" aria-label="הצוות: '+joined().length+' מתוך '+N()+'">'+T.map(function(k,i){var it=game.items[i],now=game.queue[game.pos]===i&&/^(q|fb)$/.test(game.phase);
@@ -203,7 +211,7 @@ function vEnd(){var f=game.items.filter(function(i){return i.first}).length,seen
    +(rest.length?'<section class="rec"><h2>המושגים שידעתם מיד</h2><ul>'+rest.map(li).join('')+'</ul></section>':'')+'</main>'}
 /* סיום של קבוצה: ציון ענק שרואים מרחוק, כי משווים בין הקבוצות בכיתה */
 function vEndG(f,miss,rest,li){var s=stars();
-  return bar('')+'<main class="stg end grpend"><section class="show"><p class="kick" lang="en" dir="ltr">THAT’S A WRAP!</p><h1 tabindex="-1">'+(f===N()?'מושלם! הכול בטייק הראשון':'זה ראפ! הצוות שלכם שלם')+'</h1><p class="big"><b>'+game.score+'</b><span>מתוך 100</span></p><p class="st"'+(game.lv>=AD?' hidden':'')+' aria-label="'+s+' כוכבי בונוס מתוך 2"><i class="'+(s>0?'on':'')+'">★</i><i class="'+(s>1?'on':'')+'">★</i><span>כוכבי בונוס</span></p><div class="pls">'+game.grp.map(function(k){return '<span class="av" style="--pc:'+Art.PLAYERS[k].c+'">'+pBadge(k)+'</span>'}).join('')+'</div><p class="lead">'+f+' מתוך '+N()+' בטייק הראשון. מרימים את המסך ומראים לכיתה!</p></section>'
+  return bar('')+'<main class="stg end grpend"><section class="show"><p class="kick" lang="en" dir="ltr">THAT’S A WRAP!</p><h1 tabindex="-1">'+(f===N()?'מושלם! הכול בטייק הראשון':'זה ראפ! הצוות שלכם שלם')+'</h1><p class="big"><b>'+game.score+'</b><span>מתוך 100</span></p><p class="st"'+(game.lv>=AD?' hidden':'')+' aria-label="'+s+' כוכבי בונוס מתוך 2"><i class="'+(s>0?'on':'')+'">★</i><i class="'+(s>1?'on':'')+'">★</i><span>כוכבי בונוס</span></p><div class="pls">'+game.grp.map(function(k){return '<span class="av" style="--pc:'+GP(k).c+'">'+pBadge(k)+'</span>'}).join('')+'</div><p class="lead">'+f+' מתוך '+N()+' בטייק הראשון. מרימים את המסך ומראים לכיתה!</p></section>'
    +'<div class="scene full">'+Art.stage(team(),team())+'<div class="curt a"></div><div class="curt b"></div></div>'
    +prizeBox(game,'לכל הקבוצה')
    +'<div class="acts"><button class="btn gold" data-a="again"><b>עוד סיבוב</b><small>אותה קבוצה, שאלות אחרות</small></button><button class="btn" data-a="home"><b>קבוצה חדשה</b><small>בוחרים דרגה ומי משחק</small></button></div>'
@@ -259,7 +267,8 @@ function cAnswer(k){if(busy||!cg||cg.phase!=='q')return;var it=cit(),g=cWho(),ok
   if(ok){it.by=g;it.pts=it.tb?0:CP[it.out.length];if(it.tb)cg.win=g;cg.phase='fb'}
   else{it.out.push(k);(it.gs=it.gs||[]).push(g);if(it.tb){it.buzz=null;if(it.gs.length===it.tb.length||it.out.filter(function(x){return x>=0}).length>=it.o.length-1)cg.phase='fb'}else cg.phase=it.out.length>1||it.o.length<3?'fb':'pass'}
   csave();var rev=cg.phase==='fb';
-  [].forEach.call(document.querySelectorAll('[data-c]'),function(b){var x=+b.dataset.c;b.disabled=true;b.classList.remove('pend');b.classList.add(rev&&x===0?'right':x===k?'picked':'off')});SFX[ok?'ok':'no']();mark10(ok,ok&&it.pts?'+'+it.pts:'');
+  [].forEach.call(document.querySelectorAll('[data-c]'),function(b){var x=+b.dataset.c;b.disabled=true;b.classList.remove('pend');b.classList.add(rev&&x===0?'right':x===k?'picked':'off')});if(!it.tb){if(ok&&it.out.length===0)kudos(cg,'t'+g,CG(g).he,[3,5]);else if(!ok&&(it.gs||[]).length===1)noKud(cg,'t'+g)}
+   SFX[ok?'ok':'no']();mark10(ok,ok&&it.pts?'+'+it.pts:'');
   timer=setTimeout(function(){busy=false;if(screen==='cplay')render(1)},1200)}
 function cNext(){if(busy)return;var tb=cit().tb;if(!tb&&cg.pos+1<cg.items.length){cg.pos++;cg.phase='q';SFX.tap()}
   else if(cTop().length>1){cg.phase='tie';SFX.tap()}else{cg.phase='end';SFX.fin()}csave();render(1)}
@@ -273,8 +282,8 @@ function cTurn(g,t,s){return '<div class="turn" style="--pc:'+(g==null?'#F6B545'
 function cOpts(q,it,lock){if(q.pick)return pickGrid(q,it).replace(/data-o="(\d)"/g,function(_,k){return 'data-c="'+k+'"'+(lock||it.out.indexOf(+k)>=0?' disabled':'')+(it.out.indexOf(+k)>=0?' data-x="1"':'')});
   return '<div class="ans n'+it.o.length+'" role="group" aria-label="תשובות">'+it.o.map(function(k,n){var x=it.out.indexOf(k)>=0;return '<button class="an" data-c="'+k+'"'+(lock||x?' disabled':'')+(x?' data-x="1"':'')+'><span class="num">'+(n+1)+'</span><span class="tt">'+ansHTML(q.a[k],q.f)+'</span></button>'}).join('')+'</div>'}
 function vCq(){var it=cit(),q=QI[it.id],g=cWho(),two=it.out.length&&!it.tb,v=vis(q,it),lock=g==null;
-  var t=it.tb?(lock?cTurn(null,du()?'מי יודע?':'מי הרים יד ראשון?',du()?'מי שנוגע ראשון בשם שלו עונה':'רק הקבוצות שבתיקו. המורה לוחץ על הקבוצה'):cTurn(g,du()?'התור של '+CG(g).he:CG(g).he+' עונים',du()?'תשובה נכונה מנצחת בתחרות':'תשובה נכונה, והניצחון שלהם'))
-    :two?cTurn(g,'טייק 2 '+CG(g).l,'תשובה נכונה שווה 5 נקודות'):cTurn(g,'התור של '+CG(g).he,du()?'טעות? הסיכוי עובר '+CG(cSteal()).l:'מתייעצים, ונציג חדש עונה. אם טועים, טייק 2 עובר '+CG(cSteal()).l);
+  var t=it.tb?(lock?cTurn(null,du()?'מי יודע?':'מי הרים יד ראשון?',du()?'מי שנוגע ראשון בשם שלו עונה':'רק הקבוצות שבתיקו. המורה לוחץ על הקבוצה'):cTurn(g,du()?'התור של '+nmE(CG(g).he):nmE(CG(g).he)+' עונים',du()?'תשובה נכונה מנצחת בתחרות':'תשובה נכונה, והניצחון שלהם'))
+    :two?cTurn(g,'טייק 2 ל'+nmE(CG(g).l.slice(1)),'תשובה נכונה שווה 5 נקודות'):cTurn(g,'התור של '+nmE(CG(g).he),du()?'טעות? הסיכוי עובר '+CG(cSteal()).l:'מתייעצים, ונציג חדש עונה. אם טועים, טייק 2 עובר '+CG(cSteal()).l);
   var bz=it.tb&&lock?'<div class="bz" role="group" aria-label="מי עונה">'+it.tb.filter(function(x){return (it.gs||[]).indexOf(x)<0}).map(function(x){return '<button data-a="cbuzz" data-v="'+x+'" style="--pc:'+CG(x).c+'">'+cBadge(x)+'<b>'+CG(x).he+'</b></button>'}).join('')+'</div>':'';
   return bar(cHead())+'<main class="play cls '+(q.pick?'isp':v?'hasv':'nov')+(lock?' lock':'')+'"><div class="gtop">'+t+cBoard(g)+'</div>'+(v?'<div class="va">'+v+'</div>':'')
    +'<div class="qa">'+bz+(q.pick||v||bz||cg.t?'':'<div class="deco" aria-hidden="true">'+Art.svg(-74,-96,148,146,Art.slate(0,0,1,1,[cg.pos+1,1,it.out.length+1]))+'</div>')+'<h1 class="qt" tabindex="-1">'+tx(q.q)+'</h1>'+cTimer()+cOpts(q,it,lock)+'</div></main>'}
@@ -303,7 +312,7 @@ function prizeFor(g){if(g.prize==null){var P=PRIZE[g.lv>=AD?'adult':'kids'],last
 function prizeBox(g,to){if(!g.popen)return '<div class="prz"><button class="btn wide pzo" data-a="prize"><b><i>🎁</i> לפתוח את הפרס החלומי</b><small>'+to+'</small></button></div>';var p=prizeFor(g);
   return '<section class="prz on" aria-label="הפרס החלומי"><div class="pzi">'+prizeSVG(p.d)+'</div><div><small>הפרס החלומי</small><b>'+tx(p.n)+'</b><button class="btn" data-a="prize">לפתוח שוב</button></div></section>'}
 /* החלון של הפרס: מסך שלם, בלי גלילה, ובתוכו סצנה שלוחצים עליה (prizes.js) */
-var PSND={fly:function(){noise(0,1.1,.5,700);noise(.25,1,.35,1500)},tear:function(){noise(0,.16,.8,3600);noise(.1,.2,.6,2600)},coin:function(){for(var i=0;i<9;i++)note(i%2?1568:1319,i*.1,.16,'triangle',.07)},clap:SFX.clap,star:function(){[784,988,1175,1568,1976].forEach(function(f,i){note(f,i*.08,.5,'sine',.1)})},egg:function(){noise(0,.07,.9,1800);noise(.2,.1,.9,1300);note(700,.5,.12,'triangle',.12);note(980,.62,.2,'triangle',.12)},pop:function(){for(var i=0;i<6;i++)note(260+i*70,i*.16,.12,'square',.05)},ghost:function(){[180,174,168,160].forEach(function(f,i){note(f,i*.16,.5,'sine',.16)});for(var i=0;i<6;i++)noise(.2+i*.12,.03,.4,900)},siren:function(){for(var i=0;i<6;i++)note(i%2?620:820,i*.28,.27,'sine',.08)},train:function(){for(var i=0;i<9;i++)noise(i*.2,.08,.7,i%2?320:480);note(466,.3,.7,'triangle',.07);note(554,.3,.7,'triangle',.07)},thunder:function(){noise(0,.12,.6,3800);noise(.35,1.6,1,160);noise(.4,1.2,.8,90)}};
+var PSND={fly:function(){noise(0,1.1,.5,700);noise(.25,1,.35,1500)},tear:function(){noise(0,.16,.8,3600);noise(.1,.2,.6,2600)},coin:function(){for(var i=0;i<9;i++)note(i%2?1568:1319,i*.1,.16,'triangle',.07)},clap:SFX.clap,star:function(){[784,988,1175,1568,1976].forEach(function(f,i){note(f,i*.08,.5,'sine',.1)})},egg:function(){noise(0,.07,.9,1800);noise(.2,.1,.9,1300);note(700,.5,.12,'triangle',.12);note(980,.62,.2,'triangle',.12)},pop:function(){for(var i=0;i<6;i++)note(260+i*70,i*.16,.12,'square',.05)},ghost:function(){[180,174,168,160].forEach(function(f,i){note(f,i*.16,.5,'sine',.16)});for(var i=0;i<6;i++)noise(.2+i*.12,.03,.4,900)},siren:function(){for(var i=0;i<6;i++)note(i%2?620:820,i*.28,.27,'sine',.08)},train:function(){for(var i=0;i<9;i++)noise(i*.2,.08,.7,i%2?320:480);note(466,.3,.7,'triangle',.07);note(554,.3,.7,'triangle',.07)},rumble:function(){noise(0,1.8,.9,120);noise(.2,1.4,.6,260)},whip:function(){noise(.28,.06,1,5200);noise(.3,.1,.7,2600)},cheer:function(){noise(0,1.6,.5,1100);noise(.1,1.4,.4,700);[523,659,784].forEach(function(f,i){note(f,.3+i*.12,.5,'triangle',.06)})},warp:function(){for(var i=0;i<10;i++)note(300+i*120,i*.07,.2,'sawtooth',.03);noise(.5,.5,.7,2400)},thunder:function(){noise(0,.12,.6,3800);noise(.35,1.6,1,160);noise(.4,1.2,.8,90)}};
 /* סצנה מסרט שהופיע אצלם בשאלות. נשמרת עם המשחק, כדי שלא תתחלף */
 var CHEV=5; /* צ'וקו מופיע פעם ב־5 משחקים, ולא יותר (בקשה של גל) */
 function clipFor(g){if(g.clip==null){var m=CLIPS.filter(function(c){return g.items.some(function(it){var q=QI[it.id];return q.q.indexOf(c.n)>=0||q.a[0]===c.n})});g.clip=mix(m.length?m:CLIPS)[0].id}return CLIPS.filter(function(c){return c.id===g.clip})[0]||CLIPS[0]}
@@ -314,8 +323,10 @@ function chocoHTML(g){if(navigator.onLine===false||!chocoFor(g))return '';return
 function chocoPlay(d){var v=document.createElement('div');v.className='pzv';v.innerHTML='<video src="media/choco-purse.mp4" poster="media/choco-purse.jpg" playsinline controls controlslist="nodownload noremoteplayback" disablepictureinpicture aria-label="צ׳וקו רודף אחרי גנב ארנקים"></video><p hidden role="alert">הסרטון לא נטען. צריך חיבור לאינטרנט. אפשר לנסות שוב אחר כך.</p><button class="btn gold wide"><b>חזרה לפרס</b></button>';
   var m=v.querySelector('video'),w=d.querySelector('.pzw');m.addEventListener('error',function(){m.hidden=true;v.querySelector('p').hidden=false});
   v.querySelector('button').addEventListener('click',function(){m.pause();v.remove();w.hidden=false;d.querySelector('.pzg').focus()});w.hidden=true;w.classList.add('seen');d.appendChild(v);v.querySelector('button').focus();var q=m.play();if(q&&q.catch)q.catch(function(){})}
-function clipHTML(g){if(navigator.onLine===false)return '';var h=chocoFor(g);if(h)return '<a class="btn wide pzy" href="'+h.u+'" target="_blank" rel="noopener"><b>▶ ועוד מתנה: סרטון של צ׳וקו</b><small>'+h.n+'. נפתח באינסטגרם</small></a>';var c=clipFor(g);return '<a class="btn wide pzy" href="https://www.youtube.com/watch?v='+c.id+'" target="_blank" rel="noopener"><b>▶ ועוד מתנה: קטע מ״'+c.n+'״</b><small>נפתח ביוטיוב, <bdi dir="ltr">'+c.t+'</bdi> דקות</small></a>'}
-function openPrize(){var c=screen==='cplay',g=c?cg:game,e=document.querySelector('.prz'),p=prizeFor(g),ad=g.lv>=AD,S=playOf(p.d,ad),many=c||!!g.grp;g.popen=1;chocoFor(g);if(ad)clipFor(g);c?csave():save();e.outerHTML=prizeBox(g,'');closePrize();
+/* המלצה לסרט קצר (בקשה של גל): במבוגרים, כשאין צ'וקו, בערך אחד מכל שלושה משחקים */
+function shortFor(g){if(g.short==null){if(chocoFor(g)||!SHORTS.length)g.short=0;else{var n=DB.get('shn',0);DB.set('shn',n+1);g.short=n%3===1?1+Math.floor(n/3)%SHORTS.length:0}}return g.short?SHORTS[g.short-1]||SHORTS[0]:null}
+function clipHTML(g){if(navigator.onLine===false)return '';var h=chocoFor(g);if(h)return '<a class="btn wide pzy" href="'+h.u+'" target="_blank" rel="noopener"><b>▶ ועוד מתנה: סרטון של צ׳וקו</b><small>'+h.n+'. נפתח באינסטגרם</small></a>';var sh=shortFor(g);if(sh)return '<a class="btn wide pzy" href="https://www.youtube.com/watch?v='+sh.id+'" target="_blank" rel="noopener"><b>▶ ועוד מתנה: המלצה לסרט קצר</b><small>״'+sh.n+'״, בבימוי '+sh.by+'. טריילר ביוטיוב, <bdi dir="ltr">'+sh.t+'</bdi> דקות</small></a>';var c=clipFor(g);return '<a class="btn wide pzy" href="https://www.youtube.com/watch?v='+c.id+'" target="_blank" rel="noopener"><b>▶ ועוד מתנה: '+(c.k?'הטריילר של ״'+c.n+'״':'קטע מ״'+c.n+'״')+'</b><small>נפתח ביוטיוב, <bdi dir="ltr">'+c.t+'</bdi> דקות</small></a>'}
+function openPrize(){var c=screen==='cplay',g=c?cg:game,e=document.querySelector('.prz'),p=prizeFor(g),ad=g.lv>=AD,S=playOf(p.d,ad),many=c||!!g.grp;g.popen=1;chocoFor(g);if(ad){shortFor(g);clipFor(g)}c?csave():save();e.outerHTML=prizeBox(g,'');closePrize();
   var d=document.createElement('dialog');d.className='pd10';d.setAttribute('aria-labelledby','pzn');
   d.innerHTML='<div class="pzw"><p class="pzh">'+(many?'זכיתם בפרס חלומי!':'הפרס החלומי שלך')+'</p><button class="pzs" aria-label="'+S.tip+'"><svg viewBox="0 0 360 250" aria-hidden="true">'+S.s+'</svg><span class="tip">'+S.tip+'</span></button><div class="pzt"><h2 id="pzn">'+tx(p.n)+'</h2><p>'+tx(p.x)+'</p>'+(ad?clipHTML(g):'<small>פרס בכאילו. לחלום מותר באמת.</small>'+chocoHTML(g))+'<button class="btn gold wide pzc"><b>סגירה</b></button></div></div>';
   document.body.appendChild(d);var svg=d.querySelector('svg'),b=d.querySelector('.pzs');

@@ -64,6 +64,44 @@ var PLAY=(function(){
  P.sword={act:'raise',tip:'לוחצים על החרב',snd:'thunder',
   s:sky('#27324F','#1B2F2A')+c(70,40,30,'#3C4A70',0)+c(110,32,38,'#3C4A70',0)+c(260,36,40,'#3C4A70',0)+c(306,44,28,'#3C4A70',0)+g('light',r(0,0,360,250,'#DCEBFF'))+g('bolt',p('M196 -6L166 34H188L172 74L214 26H192L212 -6Z','#FFE98A',3))
    +hit('raise',g('raise','<g transform="rotate(-38 60 60)">'+PZ.sword+'</g>',at(104,72,1.26)))+p('M118 226Q130 196 180 194Q232 196 244 226Z','#5B6478')};
+ /* 0.9: הסצנות של הפרסים החדשים (בקשה של גל, 15/12/2026) */
+ function dots(n,cls,f){return many(n,function(i){return g(cls,f(i),'','animation-delay:'+(i%5*.12).toFixed(2)+'s')})}
+ P.fedora={act:'roll',tip:'לוחצים על הכובע',snd:'rumble',
+  s:sky('#5A3D28','#3E2A1C')+many(6,function(i){return p('M'+(i*64-10)+' 20h60v40h-60ZM'+(i*64+22)+' 64h60v40h-60Z','#6E4E34',3)})+p('M-10 214H370','',5)
+   +hit('roll',g('flip',PZ.fedora,at(126,96,.9)))+'<g transform="translate(-70 168)">'+g('bould',c(0,0,48,'#8C7B6B')+p('M-20 -20Q0 -6 -6 16M12 -30Q16 0 30 8','',4))+'</g>'};
+ P.cart={act:'ride',tip:'לוחצים על העגלה',snd:'train',
+  s:sky('#2A1C14','#1A110C')+many(7,function(i){var x=i*56+8;return p('M'+x+' 0L'+(x+14)+' '+(30+i%3*14)+'L'+(x+28)+' 0Z','#4A3424',3)})+p('M-10 214Q90 150 180 190T370 150','',6)+p('M-10 230Q90 166 180 206T370 166','',4)
+   +hit('ride',g('ride',PZ.cart,at(14,130,.72)))+c(300,70,10,'#F6B545',0)+c(318,84,7,'#F6B545',0)};
+ P.bridge={act:'swing',tip:'לוחצים על הגשר',snd:'fly',
+  s:sky('#F4A259')+c(70,60,26,'#FFE3A0',0)+p('M-10 120H70L92 260H-10Z','#7A4E2E')+p('M290 120H370V260H268Z','#7A4E2E')+p('M92 260L120 200H240L268 260Z','#2B6F8A',0)
+   +hit('swing',g('swing',PZ.bridge,at(60,74,2.0)))+dots(6,'stone',function(i){return c(140+i*16,170,4,'#6E4E34',2)})};
+ P.board={act:'hover',tip:'לוחצים על הסקייטבורד',snd:'star',
+  s:sky('#5B3A8C','#3A2A4A')+stars()+many(5,function(i){var h=[90,130,70,110,150][i];return p('M'+(i*76-6)+' 250V'+(250-h)+'h64V250Z','#2E2340',3)})+p('M-10 214H370','',5)
+   +g('halo','<ellipse cx="180" cy="206" rx="70" ry="10" fill="#6FD0F2"/>')+hit('hover',g('hov',PZ.board,at(110,120,1.15)))};
+ P.house={act:'soar',tip:'לוחצים על הבית',snd:'fly',
+  s:sky('#7EC8F2')+g('cloud',c(40,196,26,'#FFF6EC',0)+c(70,186,32,'#FFF6EC',0)+c(104,198,24,'#FFF6EC',0))+g('cloud',c(270,70,18,'#FFF6EC',0)+c(294,62,24,'#FFF6EC',0)+c(320,72,18,'#FFF6EC',0))
+   +hit('soar',g('soar',PZ.house,at(114,46,1.3)))+g('cloud near',c(240,226,30,'#E3F2FA',0)+c(276,214,38,'#E3F2FA',0)+c(316,228,30,'#E3F2FA',0))};
+ P.whip={act:'lash',tip:'לוחצים על השוט',snd:'whip',
+  s:sky('#E9A35B','#B5652E')+p('M-10 150L60 90L120 140L190 70L260 130L370 80V260H-10Z','#9A4E24',0)+p('M-10 214H370','',5)
+   +hit('lash',g('lash',PZ.whip,at(96,56,1.3)))+'<g transform="translate(258 70)">'+g('flash',p('M0 -26L6 -7L26 0L6 7L0 26L-6 7L-26 0L-6 -7Z','#FFF6EC',0))+'</g>'};
+ P.jacket={act:'gust',tip:'לוחצים על הג׳קט',snd:'fly',
+  s:sky('#F2C27B','#D9A35F')+c(300,54,24,'#FFF2C2',0)+p('M-10 200Q80 160 170 196T370 186V260H-10Z','#C98B47',0)+p('M178 16V44','',4)+p('M162 44H194','',5)
+   +hit('gust',g('gust',PZ.jacket,at(118,40,1.18)))+dots(10,'sand',function(i){return c(320+i%3*14,60+i*16,3,'#FFF2C2',0)})};
+ P.idol={act:'swap',tip:'לוחצים על הפסל',snd:'rumble',
+  s:sky('#2B1E16','#1B120C')+g('quake',many(6,function(i){return p('M'+(i*64-10)+' 10h60v50h-60ZM'+(i*64+22)+' 64h60v50h-60Z','#4A3424',3)}))+p('M150 0H210L250 250H110Z','#FFE3A022',0)+p('M130 180H230V250H130Z','#6E4E34')
+   +g('bagin',p('M160 178Q154 140 172 132L176 124H184L188 132Q206 140 200 178Z','#C9A46A'))+hit('swap',g('lift',PZ.idol,at(130,64,.86)))};
+ P.clay={act:'hold',tip:'לוחצים על החרב',snd:'cheer',
+  s:sky('#6C8EBF','#4C7A4A')+p('M-10 170Q70 120 150 160T300 140T370 150V260H-10Z','#3D6B3E',0)+'<g transform="translate(286 70)">'+p('M0 0V120','',5)+g('wave',p('M2 2H62V42H2Z','#1F5FAF')+p('M2 2L62 42M62 2L2 42','#FFF6EC',6))+'</g>'
+   +hit('hold',g('raise',PZ.clay,at(104,54,1.3)))};
+ P.car={act:'warp',tip:'לוחצים על המכונית',snd:'warp',
+  s:sky('#141B3C','#2A2A3A')+stars()+p('M-10 214H370','',5)+p('M-10 232H40M80 232H130M170 232H220M260 232H310','#F6B545',4)
+   +g('trail',p('M-10 196H150M-10 208H150','#FF8A2A',6))+hit('warp',g('warp',PZ.car,at(110,92,1.25)))};
+ P.ring={act:'vanish',tip:'לוחצים על הטבעת',snd:'ghost',
+  s:sky('#160F1C','#2B1A33')+g('halo',c(180,118,74,'#F6B54533',0))+hit('vanish',g('fade',PZ.ring,at(118,52,1.05)))};
+ P.chair={act:'flash',tip:'לוחצים על הכיסא',snd:'clap',
+  s:sky('#2B1A33','#4A2E5A')+p('M140 160H220L300 260H60Z','#C92C20',0)+p('M30 0L80 80M330 0L280 80','',4)+c(80,84,10,'#F6B545',3)+c(280,84,10,'#F6B545',3)
+   +hit('flash',g('bump',PZ.chair,at(106,40,1.25)))
+   +many(6,function(i){var q=[[40,60],[322,50],[70,140],[296,140],[110,30],[254,26]][i];return '<g transform="translate('+q[0]+' '+q[1]+')"><g class="flash" style="animation-delay:'+(i*.2).toFixed(1)+'s">'+p('M0 -26L6 -7L26 0L6 7L0 26L-6 7L-26 0L-6 -7Z','#FFF6EC',0)+'</g></g>'})};
  return P})();
 function playOf(k,adult){return PLAY[adult&&PLAY[k+'A']?k+'A':k]}
 if(typeof module!=='undefined')module.exports={PLAY:PLAY};

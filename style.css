@@ -288,3 +288,24 @@ svg{display:block}ul,ol{list-style:none;padding:0}
 .names .av{flex:0 0 48px;width:48px;height:48px;border-radius:12px;background:var(--pc);display:grid;place-items:center;padding:4px}.names .av svg{width:100%;height:100%}
 .names input{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:800;padding:10px 12px;border-radius:10px;border:0;background:var(--cream);color:var(--ink)}.names input::placeholder{color:#8A6F75;font-weight:600;font-size:16px}
 .cs .ic svg{aspect-ratio:1;height:auto}
+/* 0.9: השם של מי שבתור בולט יותר (בקשה של גל) */
+.turn em.nm{font-style:normal;font-size:1.28em;color:#FFE3A0;text-shadow:0 2px 0 #170D1688;letter-spacing:.01em}
+/* 0.9: פרגון על רצף של טייק ראשון */
+.kud10{position:fixed;inset-inline:0;top:14dvh;z-index:60;display:flex;justify-content:center;pointer-events:none;padding:0 14px}
+.kud10 div{display:flex;align-items:center;gap:12px;max-width:620px;background:#FFE3A0;color:#170D16;border:4px solid #170D16;border-radius:20px;padding:10px 18px;box-shadow:0 8px 0 #170D1666;animation:kud 3.2s both}
+.kud10 i{font-style:normal;font-size:36px}.kud10 b{font-size:21px;font-weight:900;line-height:1.25}
+@media (min-width:700px) and (min-height:700px){.kud10 b{font-size:28px}.kud10 i{font-size:46px}}
+@keyframes kud{0%{opacity:0;transform:translateY(-30px) scale(.8)}10%{opacity:1;transform:scale(1.05)}16%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-20px)}}
+@media (prefers-reduced-motion:reduce){.kud10 div{animation:none}}
+/* 0.9: התנועות של הפרסים החדשים */
+.stone,.sand,.bagin,.trail{opacity:0}
+.go-roll .flip{animation:flip 1.2s .5s cubic-bezier(.3,.6,.5,1)}.go-roll .bould{animation:bould 2.2s linear}@keyframes bould{to{transform:translateX(520px) rotate(600deg)}}
+.go-ride .ride{animation:ride 2.6s ease-in-out}@keyframes ride{30%{transform:translate(120px,-34px) rotate(-10deg)}55%{transform:translate(240px,-4px) rotate(8deg)}75%{transform:translate(400px,-46px);opacity:1}76%{opacity:0;transform:translate(400px,-46px)}77%{transform:translate(-90px,0);opacity:0}86%{opacity:1}100%{transform:none}}
+.go-swing .swing{animation:swing 1.8s}@keyframes swing{20%{transform:rotate(4deg)}40%{transform:rotate(-4deg)}60%{transform:rotate(2.5deg)}80%{transform:rotate(-1.5deg)}}.go-swing .stone{animation:drop 1.3s .3s ease-in}@keyframes drop{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(110px)}}
+.go-hover .hov{animation:hov 2.4s ease-in-out}@keyframes hov{25%{transform:translateY(-44px)}50%{transform:translateY(-22px) rotate(-5deg)}75%{transform:translateY(-48px) rotate(4deg)}}.go-hover .halo{animation:halo 2.4s}
+.go-lash .lash{animation:lash .9s}@keyframes lash{30%{transform:rotate(-34deg)}55%{transform:rotate(26deg)}}.go-lash .flash{animation:flash .5s .4s}
+.go-gust .gust{animation:gust 2s}@keyframes gust{20%{transform:rotate(-7deg) translateX(-8px)}45%{transform:rotate(6deg) translateX(10px)}70%{transform:rotate(-3deg)}}.go-gust .sand{animation:sand 1.4s linear}@keyframes sand{0%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-380px)}}
+.go-swap .lift{animation:lift 2.4s}@keyframes lift{35%,80%{transform:translateY(-80px) rotate(-6deg)}}.go-swap .bagin{animation:bagin 2.4s}@keyframes bagin{35%,85%{opacity:1}}.go-swap .quake{animation:quake .5s 1.1s 3}@keyframes quake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.go-hold .raise{animation:raise 2s}.go-hold .wave{animation:sway 1.2s 2}
+.go-warp .warp{animation:warp 2.6s ease-in}@keyframes warp{20%{transform:translateX(-14px)}55%{transform:translateX(440px);opacity:1}56%{opacity:0;transform:translateX(440px)}57%{transform:translateX(-320px);opacity:0}70%{opacity:1}100%{transform:none}}.go-warp .trail{animation:trail 2.2s .3s}@keyframes trail{20%,60%{opacity:1}}
+.go-vanish .fade{animation:fade 2.6s}@keyframes fade{25%,70%{opacity:.05;transform:scale(.9)}}.go-vanish .halo{animation:halo 2.4s}
