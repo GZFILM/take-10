@@ -1,10 +1,13 @@
 /* ============ TAKE 10: המשחק ============ */
 (function(){
 'use strict';
-var APP_VERSION='0.9',APP_DATE='14/12/2026';
+var APP_VERSION='0.10',APP_DATE='19/12/2026';
 var AD=7,CI=8,FM=9; /* אנשי מקצוע, סיניפייל וחובבי סרטים. כל דרגה מ־AD ומעלה מתנהגת כמו מבוגרים */
 var LV=[3,4,5,6,FM,AD,CI],LN={9:'חובבי סרטים',8:'סיניפייל',7:'אנשי מקצוע',3:'כיתה ג׳',4:'כיתה ד׳',5:'כיתה ה׳',6:'כיתה ו׳'},LT={8:'הכי קשה. שאלות שרק טרנטינו יודע',9:'מי ביים, מי שיחק, ומה קרה שם. לכולן ולכולם',7:'וגם סטודנטיות וסטודנטים לקולנוע',3:'הצעד הראשון לסט',4:'מכירים את הצוות',5:'זוויות ותנועה',6:'ברמה של מקצוענים'};
 var POINTS=10,NQ=10;
+  /* שנות ה־80 וה־90 (בקשה של גל, 19/12/2026): שני שלבים של 5 שאלות. 4 נכונות בטייק הראשון פותחות את שלב 2 */
+  var E1=10,E2=11,EL=[E1,E2];LN[E1]='שנות ה־80 וה־90';LN[E2]='שנות ה־80 וה־90: שלב 2';LT[E1]='5 שאלות. 4 נכונות פותחות את שלב 2';LT[E2]='השלב הקשה. רק למי שעבר את שלב 1';
+  function NQL(l){return EL.indexOf(l)>=0?5:NQ}function ePass(f,n){return f>=Math.ceil(n*.8)}
 var app=document.getElementById('app'),live=document.getElementById('live');
 /* שמירה במכשיר בלבד, עם קידומת משלנו, כי כל האפליקציות יושבות על אותה כתובת */
 var mem={},DB={get:function(k,d){try{var v=localStorage.getItem('take10.'+k);return v==null?(k in mem?mem[k]:d):JSON.parse(v)}catch(e){return k in mem?mem[k]:d}},
@@ -12,8 +15,8 @@ var mem={},DB={get:function(k,d){try{var v=localStorage.getItem('take10.'+k);ret
 var game=DB.get('game',null),screen='home',back='home',menuOpen=false,prompt_=null,busy=false,timer=0,glv=0,gsel=[],glevel=3,mode=DB.get('mode','g'),pend=null,splash=false,splT=0;
 var GMIN=3,GMAX=7,PER=2; /* קבוצה: 3 עד 7 ילדים, שתי שאלות לכל ילד */
 var cg=DB.get('class',null),cset=DB.get('cset',{n:3,per:5,t:10,ta:5}),ct={k:'',end:0,iv:0,last:0}; /* משחק כיתה */
-Art.TEAM[AD]=Art.TEAM[CI]=Art.TEAM[FM]=Art.TEAM[6];BLV[AD]=BLV[CI]=BLV[FM]=BLV[6];
-var QI={};LV.forEach(function(l){Q[l].forEach(function(q){QI[q.id]=q})});
+Art.TEAM[AD]=Art.TEAM[CI]=Art.TEAM[FM]=Art.TEAM[E1]=Art.TEAM[E2]=Art.TEAM[6];BLV[AD]=BLV[CI]=BLV[FM]=BLV[E1]=BLV[E2]=BLV[6];
+var QI={};LV.concat(EL).forEach(function(l){Q[l].forEach(function(q){QI[q.id]=q})});
 if(game&&(!game.items||!game.items.every(function(it){return QI[it.id]})))game=null;
 if(cg&&(!cg.items||!cg.items.every(function(it){return QI[it.id]})))cg=null;
 
@@ -47,7 +50,7 @@ function pickQs(l,grp){var seen=DB.get('seen.'+l,{}),used={},out=[];
     pool.forEach(function(q){if(got.length<n&&got.indexOf(q)<0)got.push(q)});return mix(got)}
   var i,r;
   if(grp){var n=grp.length,gf=take('f',n),gs=take('s',n);for(r=0;r<PER;r++)for(i=0;i<n;i++)out.push((r+i)%2?gs.pop():gf.pop())} /* לכל ילד שאלת פריים אחת ושאלת סט אחת */
-  else{var f=take('f',NQ/2),s=take('s',NQ/2);for(i=0;i<NQ/2;i++)out.push(f[i],s[i])}
+  else{var k=NQL(l),nf=Math.ceil(k/2),f=take('f',nf),s=take('s',k-nf);for(i=0;i<nf;i++){out.push(f[i]);if(s[i])out.push(s[i])}}
   return mark(l,seen,out)}
 function opts(q){return mix((q.pick||q.a).map(function(_,i){return i}))}
 function start(l,grp){var qs=pickQs(l,grp),hs=mix(Art.HEROES);
@@ -57,7 +60,7 @@ function save(){DB.set('game',game)}
 function cur(){return game.items[game.queue[game.pos]]}
 function N(){return game.items.length}
 /* בקבוצה גודל הצוות הוא מספר השאלות. משלימים מאנשי צוות של כיתות אחרות, ומעצבת התפאורה תמיד בפנים */
-function team(){var T=Art.TEAM[game.lv];if(!game.grp)return T;T=T.concat(Object.keys(Art.CREW).filter(function(k){return T.indexOf(k)<0})).slice(0,N());if(T.indexOf('set')<0)T[T.length-1]='set';return T}
+function team(){var T=Art.TEAM[game.lv];if(!game.grp)return T.slice(0,N());T=T.concat(Object.keys(Art.CREW).filter(function(k){return T.indexOf(k)<0})).slice(0,N());if(T.indexOf('set')<0)T[T.length-1]='set';return T}
 /* מבוגרים: סמל קולנועי ושם שכותבים, במקום דמות (בקשה של גל, 15/12/2026). מפתח 'i:clap' */
 var ICO=['clap','cam','pop','reel','mega','chair','glasses','star'],CTI=['clap','cam','reel','mega','pop'],gname=DB.get('pnames',{});
 function PL(k,nm){if(k&&k.indexOf('i:')===0){var c=k.slice(2),I=Art.ICONS[c]||Art.ICONS.clap;return {he:nm&&nm[k]?esc(nm[k]):I.he,c:I.c,ic:c}}return Art.PLAYERS[k]}
@@ -137,7 +140,8 @@ function strip0(fresh){var T=team();return '<ol class="strip" style="--n:'+N()+'
 /* ---------- מסכים ---------- */
 /* דף הבית: קטגוריות. הכיתות מוסתרות מאחורי "ילדים וילדות" (גל, 14/12/2026) */
 var kids=false;
-function vHome(){var best=DB.get('best',{});function lvB(l){return '<button class="lv l'+l+'" data-a="start" data-v="'+l+'"><b>'+LN[l]+'</b><small>'+(mode==='s'&&best[l]!=null?'השיא: '+best[l]+' מתוך 10 בטייק הראשון':LT[l])+'</small></button>'}
+function vHome(){var best=DB.get('best',{});function eHome(){var o=DB.get('e2open',0);return '<div class="e80"><p class="e80h">שנות ה־80 וה־90 <small>בשני שלבים</small></p>'+lvB(E1).replace('<b>'+LN[E1]+'</b>','<b>שלב 1</b>')+(o?lvB(E2).replace('<b>'+LN[E2]+'</b>','<b>שלב 2</b>'):'<button class="lv l11 lock" disabled><b>🔒 שלב 2</b><small>נפתח כשעוברים את שלב 1: 4 מתוך 5 בטייק הראשון</small></button>')+'</div>'}
+  function lvB(l){return '<button class="lv l'+l+'" data-a="start" data-v="'+l+'"><b>'+LN[l]+'</b><small>'+(mode==='s'&&best[l]!=null?'השיא: '+best[l]+' מתוך '+NQL(l)+' בטייק הראשון':LT[l])+'</small></button>'}
   var con=(mode==='c'&&!du()||mode==='d'&&du())&&cg&&cg.phase!=='end',on=mode!=='c'&&mode!=='d'&&game&&game.phase!=='end';
   return bar()+'<main class="home"><section class="marq" aria-label="טייק 10"><div class="lights" aria-hidden="true"></div><div class="board"><p class="kick" lang="en" dir="ltr">LIGHTS. CAMERA. QUIZ!</p><h1 tabindex="-1"><span lang="en" dir="ltr" aria-label="Take 10">TAKE<em>10</em></span></h1><p class="sub">מבחן הקולנוע הגדול</p></div></section>'
   +'<div class="cast" aria-hidden="true">'+Art.svg(-190,-196,380,206,'<g transform="translate(-98 0) scale(.94)">'+Art.hero('captain',{mood:'grin'})+'</g><g transform="translate(98 0) scale(.94)">'+Art.hero('space')+'</g>'+Art.hero('bolt',{L:[[-42,-104],[-20,-88]],R:[[42,-104],[20,-88]]}),'trio').replace('slice','meet').replace('xMidYMid','xMidYMax')+'</div>'
@@ -145,7 +149,7 @@ function vHome(){var best=DB.get('best',{});function lvB(l){return '<button clas
   +(on?'<button class="btn gold wide" data-a="resume"><b>ממשיכים את המבחן</b><small>'+LN[game.lv]+(game.grp?' · קבוצה של '+game.grp.length:'')+' · '+joined().length+' מתוך '+N()+' כבר בצוות</small></button>':'')
   +(con?'<button class="btn gold wide" data-a="cresume"><b>'+(du()?'ממשיכים את התחרות':'ממשיכים את המשחק')+'</b><small>'+LN[cg.lv]+(du()?'':' · '+cg.n+' קבוצות')+' · שאלה '+(cg.pos+1)+' מתוך '+cg.n*cg.per+'</small></button>':'')
   +(kids?'<h2>באיזו כיתה אתם?</h2><div class="lvs">'+LV.slice(0,4).map(lvB).join('')+'</div><button class="btn wide catb" data-a="cat" data-v=""><b>חזרה לקטגוריות</b></button>'
-   :(con||on?'<h2>או מתחילים משחק חדש</h2>':'')+(mode==='d'?'<p class="dnote">אחד מול אחד על סרטים, שחקנים ובמאים. למבוגרים.</p>':'')+'<div class="cats">'+(mode==='d'?'':'<button class="cat" data-a="cat" data-v="1"><b>ילדים וילדות</b><small>בוחרים כיתה, ג׳ עד ו׳</small></button>')+(mode==='d'?[FM,CI]:LV.slice(4)).map(lvB).join('')+'</div>')+'</section>'
+   :(con||on?'<h2>או מתחילים משחק חדש</h2>':'')+(mode==='d'?'<p class="dnote">אחד מול אחד על סרטים, שחקנים ובמאים. למבוגרים.</p>':'')+'<div class="cats">'+(mode==='d'?'':'<button class="cat" data-a="cat" data-v="1"><b>ילדים וילדות</b><small>בוחרים כיתה, ג׳ עד ו׳</small></button>')+(mode==='d'?[FM,CI]:LV.slice(4)).map(lvB).join('')+(mode==='s'||mode==='g'?eHome():'')+'</div>')+'</section>'
   +'<footer class="foot"><b lang="en" dir="ltr">G.Z <i>a</i>LAB</b><small>גרסת ניסיון '+APP_VERSION+'</small></footer></main>'}
 
 var WHO={'who:director':'director','who:camera':'dp','who:actor':'actor','who:light':'gaffer','who:sound':'boomop','who:set':'setd','who:makeup':'makeup','who:costume':'costume','who:clapper':'ac','who:producer':'producer','who:stunt':'stunt','who:ad':'ad','who:scriptsup':'scriptsup','who:focus':'focus','who:grip':'grip'};
@@ -203,17 +207,25 @@ function vEnd(){var f=game.items.filter(function(i){return i.first}).length,seen
   game.items.forEach(function(it){var k=qTerm(QI[it.id]);if(!k||seen[k])return;seen[k]=1;(it.first?rest:miss).push(k)});
   function li(k){return '<li><p>'+term(k)+'</p><span>'+tx(G[k].d)+'</span></li>'}
   if(game.grp)return vEndG(f,miss,rest,li);
-  return bar('')+'<main class="stg end"><p class="kick" lang="en" dir="ltr">THAT’S A WRAP!</p><h1 tabindex="-1">'+(f===NQ?'מושלם! הכול בטייק הראשון':'זה ראפ! הצוות שלכם שלם')+'</h1><div class="scene full">'+Art.stage(team(),team())+'<div class="curt a"></div><div class="curt b"></div></div>'
-   +'<div class="sum"><p><b>'+game.score+'</b><span>נקודות</span></p><p><b>10</b><span>אנשי צוות</span></p><p><b>'+f+'<small> מתוך 10</small></b><span>בטייק הראשון</span></p></div>'
-   +prizeBox(game,'מחכה לך מאחורי המסך')
+  return bar('')+'<main class="stg end"><p class="kick" lang="en" dir="ltr">THAT’S A WRAP!</p><h1 tabindex="-1">'+(f===N()?'מושלם! הכול בטייק הראשון':'זה ראפ! הצוות שלכם שלם')+'</h1><div class="scene full">'+Art.stage(team(),team())+'<div class="curt a"></div><div class="curt b"></div></div>'
+   +'<div class="sum"><p><b>'+game.score+'</b><span>נקודות</span></p><p><b>'+N()+'</b><span>אנשי צוות</span></p><p><b>'+f+'<small> מתוך '+N()+'</small></b><span>בטייק הראשון</span></p></div>'
+   +eStage(f)+prizeBox(game,'מחכה לך מאחורי המסך')+imdbG()
    +'<div class="acts"><button class="btn gold" data-a="again"><b>עוד מבחן</b><small>'+LN[game.lv]+', שאלות אחרות</small></button><button class="btn" data-a="home"><b>לבחור דרגה</b></button></div>'
    +(miss.length?'<section class="rec"><h2>הצטרפו רק בטייק נוסף. כדאי לזכור:</h2><ul>'+miss.map(li).join('')+'</ul></section>':'')
    +(rest.length?'<section class="rec"><h2>המושגים שידעתם מיד</h2><ul>'+rest.map(li).join('')+'</ul></section>':'')+'</main>'}
+/* סוף שלב בשנות ה־80 וה־90: עוברים, או מנסים שוב */
+function eStage(f){if(EL.indexOf(game.lv)<0)return '';var n=N(),ok=ePass(f,n);if(game.lv===E1&&ok)DB.set('e2open',1);
+  if(game.lv===E2)return '<section class="e80r '+(ok?'y':'n')+'"><h2>'+(ok?'אלופי שנות ה־80 וה־90!':'שלב 2 לא קל.')+'</h2><p>'+(ok?f+' מתוך '+n+' בטייק הראשון, בשלב הכי קשה.':'צריך '+Math.ceil(n*.8)+' מתוך '+n+' בטייק הראשון. עוד ניסיון, עם שאלות אחרות?')+'</p></section>';
+  return '<section class="e80r '+(ok?'y':'n')+'"><h2>'+(ok?'עברתם את שלב 1!':'עוד לא עברתם לשלב 2')+'</h2><p>'+(ok?'שלב 2 פתוח. השאלות קשות יותר.':'צריך '+Math.ceil(n*.8)+' מתוך '+n+' בטייק הראשון. היו לכם '+f+'.')+'</p>'+(ok?'<button class="btn gold wide" data-a="stage2"><b>לשלב 2</b><small>'+(game.grp?'אותה קבוצה':'5 שאלות חדשות')+'</small></button>':'')+'</section>'}
+/* למבוגרים: קישור ל־IMDb על כל שאלה שלא נענתה נכון בטייק הראשון (בקשה של גל). לילדים אין קישורים החוצה */
+function imdbHTML(items,wrong){if(navigator.onLine===false||typeof IMDB==='undefined')return '';var seen={},L=[];items.forEach(function(it){if(!wrong(it))return;var m=IMDB[it.id];if(!m)return;var k=m.split('|'),u=k[0];if(seen[u])return;seen[u]=1;L.push('<li><a href="https://www.imdb.com/'+(u.indexOf('nm')===0?'name':'title')+'/'+u+'/" target="_blank" rel="noopener"><b lang="en" dir="ltr">'+h(k[1])+'</b><small>IMDb</small></a></li>')});
+  return L.length?'<section class="imdb"><h2>רוצים לדעת עוד? מה שפספסתם, ב־IMDb</h2><ul>'+L.join('')+'</ul></section>':''}
+function imdbG(){return game.lv>=AD?imdbHTML(game.items,function(it){return it.first===false}):''}
 /* סיום של קבוצה: ציון ענק שרואים מרחוק, כי משווים בין הקבוצות בכיתה */
 function vEndG(f,miss,rest,li){var s=stars();
   return bar('')+'<main class="stg end grpend"><section class="show"><p class="kick" lang="en" dir="ltr">THAT’S A WRAP!</p><h1 tabindex="-1">'+(f===N()?'מושלם! הכול בטייק הראשון':'זה ראפ! הצוות שלכם שלם')+'</h1><p class="big"><b>'+game.score+'</b><span>מתוך 100</span></p><p class="st"'+(game.lv>=AD?' hidden':'')+' aria-label="'+s+' כוכבי בונוס מתוך 2"><i class="'+(s>0?'on':'')+'">★</i><i class="'+(s>1?'on':'')+'">★</i><span>כוכבי בונוס</span></p><div class="pls">'+game.grp.map(function(k){return '<span class="av" style="--pc:'+GP(k).c+'">'+pBadge(k)+'</span>'}).join('')+'</div><p class="lead">'+f+' מתוך '+N()+' בטייק הראשון. מרימים את המסך ומראים לכיתה!</p></section>'
    +'<div class="scene full">'+Art.stage(team(),team())+'<div class="curt a"></div><div class="curt b"></div></div>'
-   +prizeBox(game,'לכל הקבוצה')
+   +eStage(f)+prizeBox(game,'לכל הקבוצה')+imdbG()
    +'<div class="acts"><button class="btn gold" data-a="again"><b>עוד סיבוב</b><small>אותה קבוצה, שאלות אחרות</small></button><button class="btn" data-a="home"><b>קבוצה חדשה</b><small>בוחרים דרגה ומי משחק</small></button></div>'
    +(miss.length?'<section class="rec"><h2>תיקנתם בטייק נוסף. כדאי לזכור:</h2><ul>'+miss.map(li).join('')+'</ul></section>':'')
    +(rest.length?'<section class="rec"><h2>המושגים שידעתם מיד</h2><ul>'+rest.map(li).join('')+'</ul></section>':'')+'</main>'}
@@ -376,13 +388,13 @@ function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)re
 function say(s){live.textContent='';setTimeout(function(){live.textContent=s},30);var t=document.getElementById('toast');t.textContent=s;t.hidden=false;clearTimeout(say.t);say.t=setTimeout(function(){t.hidden=true},2600)}
 var ACT={menu:function(){menuOpen=!menuOpen;render();var e=document.querySelector(menuOpen?'.mi':'#btnMenu');if(e)e.focus()},closeMenu:function(){menuOpen=false;render();document.getElementById('btnMenu').focus()},
  sound:function(){snd=!snd;DB.set('sound',snd);render();SFX.tap()},
- home:function(){kids=false;go('home')},cat:function(v){kids=!!v;SFX.tap();render();var e=document.querySelector(kids?'.lvs .lv':'.cat');if(e)e.focus()},resume:function(){SFX.tap();go('play')},start:function(v){if(mode==='c'){glevel=+v;SFX.tap();go('cset')}else if(mode==='g'||mode==='d'){glevel=+v;gsel=[];SFX.tap();go('grp')}else{SFX.clap();start(+v)}},
+ home:function(){kids=false;go('home')},cat:function(v){kids=!!v;SFX.tap();render();var e=document.querySelector(kids?'.lvs .lv':'.cat');if(e)e.focus()},resume:function(){SFX.tap();go('play')},start:function(v){if(+v===E2&&!DB.get('e2open',0))return;if(mode==='c'){glevel=+v;SFX.tap();go('cset')}else if(mode==='g'||mode==='d'){glevel=+v;gsel=[];SFX.tap();go('grp')}else{SFX.clap();start(+v)}},
  prize:openPrize,cresume:function(){SFX.tap();go('cplay')},cn:function(v){cset.n=+v;if(cset.n*cset.per>CMAX)cset.per=5;SFX.tap();render()},ct:function(v){cset[glevel>=AD?'ta':'t']=+v;SFX.tap();render()},ctime:function(){ctGo();cSync()},clate:function(){cAnswer(-1)},cper:function(v){cset.per=+v;SFX.tap();render()},cstart:function(){SFX.clap();cStart(glevel)},cnext:cNext,cpass:function(){cg.phase='q';SFX.clap();csave();render(1)},ctie:function(){cTie();SFX.clap();csave();render(1)},cend:function(){cg.phase='end';SFX.fin();csave();render(1)},cbuzz:function(v){cit().buzz=+v;SFX.tap();csave();render()},cagain:function(){SFX.clap();if(du())dStart(cg.lv,[cg.duel[1],cg.duel[0]]);else cStart(cg.lv)},
- mode:function(v){mode=v;if(v==='d')kids=false;DB.set('mode',v);SFX.tap();render()},unsplash:unsplash,again:function(){SFX.clap();start(game.lv,game.grp)},
+ mode:function(v){mode=v;if(v==='d')kids=false;DB.set('mode',v);SFX.tap();render()},unsplash:unsplash,again:function(){SFX.clap();start(game.lv,game.grp)},stage2:function(){if(!DB.get('e2open',0))return;SFX.clap();start(E2,game.grp)},
  gpick:function(k){var i=gsel.indexOf(k),y=window.scrollY;if(i>=0)gsel.splice(i,1);else{if(mode==='d'&&gsel.length>1)gsel.pop();gsel.push(k)}SFX.tap();render();window.scrollTo(0,y)},gstart:function(){if(mode==='d'){if(gsel.length===2){SFX.clap();dStart(glevel,gsel)}}else if(gsel.length>=GMIN){SFX.clap();start(glevel,gsel)}},next:next,bnext:bNext,retake:retake,
  gloss:function(){pageTo('gloss')},how:function(){pageTo('how')},about:function(){pageTo('about')},glv:function(v){var y=window.scrollY;glv=+v;render();window.scrollTo(0,y)},
  share:share,refresh:refresh,install:function(){pageTo('install')},doInstall:function(){if(!prompt_)return;var p=prompt_;prompt_=null;p.prompt();render()},
- backp:function(){go(back==='play'&&!game?'home':back)},wipe:function(){DB.set('best',null);LV.forEach(function(l){DB.set('seen.'+l,null);DB.set('bseen.'+l,null)});say('השיאים נמחקו')}};
+ backp:function(){go(back==='play'&&!game?'home':back)},wipe:function(){DB.set('best',null);DB.set('e2open',null);LV.concat(EL).forEach(function(l){DB.set('seen.'+l,null);DB.set('bseen.'+l,null)});say('השיאים נמחקו')}};
 /* השמות של המבוגרים נשמרים בזמן ההקלדה, בלי לצייר את המסך מחדש */
 document.addEventListener('input',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-nm');if(k==null)return;var v=e.target.value.replace(/\s+/g,' ').trim();if(v)gname[k]=v;else delete gname[k];DB.set('pnames',gname)});
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'||!e.target.getAttribute||e.target.getAttribute('data-nm')==null)return;e.preventDefault();var a=[].slice.call(document.querySelectorAll('[data-nm]')),i=a.indexOf(e.target);if(a[i+1])a[i+1].focus();else e.target.blur()});

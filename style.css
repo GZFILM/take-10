@@ -309,3 +309,14 @@ svg{display:block}ul,ol{list-style:none;padding:0}
 .go-hold .raise{animation:raise 2s}.go-hold .wave{animation:sway 1.2s 2}
 .go-warp .warp{animation:warp 2.6s ease-in}@keyframes warp{20%{transform:translateX(-14px)}55%{transform:translateX(440px);opacity:1}56%{opacity:0;transform:translateX(440px)}57%{transform:translateX(-320px);opacity:0}70%{opacity:1}100%{transform:none}}.go-warp .trail{animation:trail 2.2s .3s}@keyframes trail{20%,60%{opacity:1}}
 .go-vanish .fade{animation:fade 2.6s}@keyframes fade{25%,70%{opacity:.05;transform:scale(.9)}}.go-vanish .halo{animation:halo 2.4s}
+/* 0.10: שנות ה־80 וה־90, ו־IMDb על מה שפספסו */
+.e80{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border-radius:20px;background:linear-gradient(135deg,#FF3EA5,#7A2BD6 55%,#1FC8E0);box-shadow:0 5px 0 #3A1466}
+.e80h{grid-column:1/-1;margin:0;font-size:22px;font-weight:900;color:#fff;letter-spacing:.02em;text-shadow:0 2px 0 #3A1466}.e80h small{font-size:15px;font-weight:700;opacity:.9}
+.lv.l10{--c:#FFE3F2;--d:#B0287A}.lv.l11{--c:#E0FBFF;--d:#1C7E8C}.lv.lock{opacity:.72;cursor:default;filter:saturate(.4)}
+.lv.l10,.lv.l11{grid-column:auto!important;min-height:76px!important}
+.e80r{border-radius:18px;padding:12px 16px;background:#FFF6EC;color:#170D16;text-align:center}.e80r.y{background:#D9F7E4;box-shadow:0 5px 0 #2FA35C}.e80r.n{background:#FFE3D1;box-shadow:0 5px 0 #C9793F}
+.e80r h2{margin:0 0 4px;font-size:24px;font-weight:900}.e80r p{margin:0 0 6px;font-size:17px}.e80r .btn{margin-top:6px}
+.imdb{text-align:start;grid-column:1/-1}.imdb h2{font-size:19px;margin:4px 0 8px}.imdb ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.imdb a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:6px 14px;border-radius:14px;background:#F5C518;color:#000;text-decoration:none;box-shadow:0 4px 0 #9C7A00}
+.imdb a b{font-size:17px;font-weight:800;text-align:left}.imdb a small{font-size:14px;font-weight:900;background:#000;color:#F5C518;border-radius:6px;padding:1px 7px}
+@media (min-width:700px) and (min-height:700px){.e80h{font-size:28px}.e80r h2{font-size:30px}.e80r p{font-size:20px}.imdb h2{font-size:23px}.imdb a b{font-size:20px}}
